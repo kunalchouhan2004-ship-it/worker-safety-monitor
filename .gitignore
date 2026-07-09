@@ -1,0 +1,18 @@
+# Text files not needed
+code prompt.txt
+overlay text.txt
+prj text.txt
+sdk text.txt
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environment
+.venv/
+venv/
+
+# OS files
+.DS_Store
+Thumbs.db
