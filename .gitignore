@@ -1,0 +1,22 @@
+# Zephyr build output
+build/
+
+# GPS files (removed from project)
+src/gps.c
+src/gps.h
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Compiled files
+*.o
+*.elf
+*.bin
+*.map
+*.hex

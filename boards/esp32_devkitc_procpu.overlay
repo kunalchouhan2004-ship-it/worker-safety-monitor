@@ -1,0 +1,120 @@
+#include <zephyr/dt-bindings/pinctrl/esp-pinctrl-common.h>
+#include <dt-bindings/pinctrl/esp32-pinctrl.h>
+#include <zephyr/dt-bindings/pwm/pwm.h>
+
+/* ── Pin Control ─────────────────────────────────────────── */
+&pinctrl {
+    i2c0_default: i2c0_default {
+        group1 {
+            pinmux = <I2C0_SDA_GPIO21>,
+                     <I2C0_SCL_GPIO22>;
+            drive-open-drain;
+            output-high;
+        };
+    };
+
+    ledc0_default: ledc0_default {
+        group1 {
+            pinmux = <LEDC_CH0_GPIO25>;
+            output-enable;
+        };
+    };
+};
+
+/* ── I2C0 (ADXL345 + MAX30102) ───────────────────────────── */
+&i2c0 {
+    status = "okay";
+    clock-frequency = <I2C_BITRATE_STANDARD>;
+    pinctrl-0 = <&i2c0_default>;
+    pinctrl-names = "default";
+
+    adxl345: adxl345@1d {
+        compatible = "adi,adxl345";
+        reg = <0x1d>;
+    };
+
+    max30102: max30102@57 {
+        compatible = "maxim,max30101";
+        reg = <0x57>;
+        acq-mode = "heart-rate";
+    };
+};
+
+/* ── ADC (Gas Sensors) ───────────────────────────────────── */
+&adc1 {
+    status = "okay";
+    #address-cells = <1>;
+    #size-cells = <0>;
+
+    channel@4 {
+        reg = <4>;
+        zephyr,gain = "ADC_GAIN_1";
+        zephyr,reference = "ADC_REF_INTERNAL";
+        zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+        zephyr,resolution = <12>;
+    };
+
+    channel@5 {
+        reg = <5>;
+        zephyr,gain = "ADC_GAIN_1";
+        zephyr,reference = "ADC_REF_INTERNAL";
+        zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+        zephyr,resolution = <12>;
+    };
+
+    channel@6 {
+        reg = <6>;
+        zephyr,gain = "ADC_GAIN_1";
+        zephyr,reference = "ADC_REF_INTERNAL";
+        zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+        zephyr,resolution = <12>;
+    };
+};
+
+/* ── LEDC / PWM (Buzzer) ─────────────────────────────────── */
+&ledc0 {
+    status = "okay";
+    pinctrl-0 = <&ledc0_default>;
+    pinctrl-names = "default";
+    #address-cells = <1>;
+    #size-cells = <0>;
+
+    channel0@0 {
+        reg = <0>;
+        timer = <0>;
+    };
+};
+
+/* ── Root nodes ──────────────────────────────────────────── */
+/ {
+    /* Buzzer */
+    buzzer_node: buzzer_node {
+        compatible = "pwm-leds";
+
+        buzzer_pwm: buzzer_pwm {
+            pwms = <&ledc0 0 PWM_HZ(2000) PWM_POLARITY_NORMAL>;
+            label = "Buzzer";
+        };
+    };
+
+    /* LEDs */
+    leds {
+        compatible = "gpio-leds";
+
+        led_warn: led_warn {
+            gpios = <&gpio0 26 GPIO_ACTIVE_HIGH>;
+            label = "Warning LED";
+        };
+
+        led_ok: led_ok {
+            gpios = <&gpio0 27 GPIO_ACTIVE_HIGH>;
+            label = "OK LED";
+        };
+    };
+
+    aliases {
+        led-warn   = &led_warn;
+        led-ok     = &led_ok;
+        buzzer-pwm = &buzzer_pwm;
+    };
+};
