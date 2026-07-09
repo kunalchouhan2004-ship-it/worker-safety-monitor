@@ -152,10 +152,6 @@ ESP32 NodeMCU (Zephyr RTOS)
 | Fall Thread | 50 ms | Read ADXL345 |
 | Main Thread | 2 seconds | Health report + GUI update |
 
-## 📄 License
-
-MIT License — free to use and modify
-
 ## 👤 Author
 
 **Kunal Chouhan**  
